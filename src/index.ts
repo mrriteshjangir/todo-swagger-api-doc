@@ -6,20 +6,12 @@ import * as swaggerUI from 'swagger-ui-express';
 import docs from './docs';
 
 import todoRoute from './routes/route';
-const router = express();
+
 
 import swaggerCss from './swaggerCss/swagger-css'
 
-// database connections
-var db:string = "mongodb://localhost:27017/todo";
-mongoose.connect(db);
-const conSuccess = mongoose.connection
-conSuccess.once('open', _ => {
-  console.log('Database connected:', db)
-})
-conSuccess.on('error', err => {
-  console.error('connection error:', err)
-})
+const db = process.env.MONGODB_URI;
+if (!db) throw new Error('MONGODB_URI must be configured');
 
 const app = express();
 app.use(cors());
@@ -31,12 +23,18 @@ app.use('/api/',[todoRoute]);
 
 app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(docs, { 
     customCss: swaggerCss,
-    customSiteTitle: "Pickcel Digital Signage",
-    customfavIcon: "https://pickcel.com/assets/img/favicon/favicon-32x32.png"
+    customSiteTitle: "Todo API Documentation"
 }));
 
-const hostname = '127.0.0.1';
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    console.error("Request failed");
+    res.status(500).json({ error: "Internal server error" });
+});
 
-app.listen(8080, () => {
-    console.log(`Server running at http://localhost:${8080}/`);
+const port = Number(process.env.PORT || 8080);
+mongoose.connect(db).then(() => {
+    app.listen(port, () => console.log(`Todo API listening on port ${port}`));
+}).catch(() => {
+    console.error("Database connection failed");
+    process.exitCode = 1;
 });
