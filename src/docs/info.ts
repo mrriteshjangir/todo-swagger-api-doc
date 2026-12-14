@@ -6,7 +6,7 @@ export default{
         description: "Todos API",
         contact:{
             name:"Ritesh Jangir",
-            email:"ritesh.jangr@pickcel.com",
+            email:"mrriteshjangir@gmail.com",
         }
     }
 }
